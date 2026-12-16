@@ -33,6 +33,7 @@ object DialogMapper {
         dto.unreadMessageCount = remoteDialogDTO.unreadMessageCount
         dto.photo = remoteDialogDTO.photo
         dto.isOwner = remoteDialogDTO.isOwner
+        dto.isJoinRequired = remoteDialogDTO.isJoinRequired
         dto.participantIds = remoteDialogDTO.participantIds
 
         return dto
@@ -60,6 +61,7 @@ object DialogMapper {
         dto.unreadMessageCount = entity.getUnreadMessagesCount()
         dto.photo = entity.getPhoto()
         dto.isOwner = entity.isOwner()
+        dto.isJoinRequired = entity.isNeedJoin()
         return dto
     }
 
@@ -80,6 +82,7 @@ object DialogMapper {
         dto.lastMessageDateSent = entity.getLastMessage()?.getTime() ?: 0
         dto.lastMessageUserId = entity.getLastMessage()?.getSenderId()
         dto.unreadMessageCount = entity.getUnreadMessagesCount()
+        dto.isJoinRequired = entity.isNeedJoin()
         dto.photo = entity.getPhoto()?.let {
             getUidFom(it)
         }
@@ -141,6 +144,7 @@ object DialogMapper {
         entity.setUnreadMessagesCount(dto.unreadMessageCount)
         entity.setPhoto(dto.photo)
         entity.setIsOwner(dto.isOwner)
+        entity.setIsNeedJoin(dto.isJoinRequired)
         return entity
     }
 
@@ -166,6 +170,7 @@ object DialogMapper {
             entity.setPhoto(fileUrl)
         }
         entity.setIsOwner(dto.isOwner)
+        entity.setIsNeedJoin(dto.isJoinRequired)
         return entity
     }
 

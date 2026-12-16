@@ -9,6 +9,7 @@ import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.quickblox.android_ui_kit.QuickBloxUiKit
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -32,12 +33,12 @@ abstract class BaseViewModel : ViewModel() {
         }
 
         connectionJob = viewModelScope.launch {
-            connectionRepository.subscribe().collect { connected ->
+            connectionRepository.subscribe().collect { type ->
                 CoroutineScope(Dispatchers.Main).launch {
-                    if (connected) {
-                        onConnected()
-                    } else {
-                        onDisconnected()
+                    when (type) {
+                        ConnectionChatTypes.CONNECTED_CHAT -> onConnected()
+                        ConnectionChatTypes.DISCONNECTED_CHAT -> onDisconnected()
+                        ConnectionChatTypes.RECONNECTED_CHAT -> {}
                     }
                 }
             }

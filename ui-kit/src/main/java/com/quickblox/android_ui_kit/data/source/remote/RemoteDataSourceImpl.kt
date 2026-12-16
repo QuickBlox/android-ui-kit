@@ -28,14 +28,12 @@ import com.quickblox.android_ui_kit.data.source.remote.mapper.RemotePaginationDT
 import com.quickblox.android_ui_kit.data.source.remote.mapper.RemoteUserDTOMapper
 import com.quickblox.android_ui_kit.data.source.remote.parser.EventMessageParser
 import com.quickblox.android_ui_kit.domain.exception.repository.MappingException
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.auth.model.QBProvider
 import com.quickblox.auth.session.QBSessionManager
 import com.quickblox.auth.session.Query
 import com.quickblox.chat.JIDHelper
-import com.quickblox.chat.QBAbstractChat
 import com.quickblox.chat.QBChatService
-import com.quickblox.chat.QBGroupChat
-import com.quickblox.chat.QBGroupChatManager
 import com.quickblox.chat.QBRestChatService
 import com.quickblox.chat.model.QBChatDialog
 import com.quickblox.chat.model.QBChatMessage
@@ -66,7 +64,6 @@ import org.jivesoftware.smack.XMPPException
 import org.jivesoftware.smack.filter.MessageTypeFilter
 import org.jivesoftware.smackx.muc.DiscussionHistory
 import java.io.IOException
-import java.lang.reflect.Field
 
 
 @ExcludeFromCoverage
@@ -77,7 +74,8 @@ open class RemoteDataSourceImpl : RemoteDataSource {
 
     private val exceptionFactory = RemoteDataSourceExceptionFactoryImpl()
 
-    private val connectionFlow: MutableStateFlow<Boolean> = MutableStateFlow(false)
+    private val connectionFlow: MutableStateFlow<ConnectionChatTypes> =
+        MutableStateFlow(ConnectionChatTypes.DISCONNECTED_CHAT)
     private val dialogsEventFlow: MutableSharedFlow<RemoteDialogDTO?> = MutableSharedFlow(0, extraBufferCapacity = 1)
     private val messagesEventFlow: MutableSharedFlow<RemoteMessageDTO?> = MutableSharedFlow(0, extraBufferCapacity = 1)
     private val typingEventFlow: MutableSharedFlow<RemoteTypingDTO?> = MutableSharedFlow(0, extraBufferCapacity = 1)
@@ -91,7 +89,7 @@ open class RemoteDataSourceImpl : RemoteDataSource {
             val qbDialog = RemoteDialogDTOMapper.toQBDialogFrom(dto)
             val qbCreatedDialog = QBRestChatService.createChatDialog(qbDialog).perform()
 
-            val needJoin = !qbCreatedDialog.isPrivate && !qbCreatedDialog.isJoined
+            val needJoin = isNeedJoin(qbCreatedDialog)
             if (needJoin) {
                 qbCreatedDialog.join(DiscussionHistory())
             }
@@ -135,7 +133,7 @@ open class RemoteDataSourceImpl : RemoteDataSource {
 
         try {
             qbChatDialog = QBRestChatService.getChatDialogById(dialogId).perform()
-            val needJoin = !qbChatDialog.isPrivate && !qbChatDialog.isJoined
+            val needJoin = isNeedJoin(qbChatDialog)
             if (needJoin) {
                 qbChatDialog.join(DiscussionHistory())
             }
@@ -183,7 +181,7 @@ open class RemoteDataSourceImpl : RemoteDataSource {
                         dialogDTO.photo = opponentAvatarUrl
                     }
 
-                    val needJoin = !qbChatDialog.isPrivate && !qbChatDialog.isJoined
+                    val needJoin = isNeedJoin(qbChatDialog)
                     if (needJoin) {
                         qbChatDialog.join(DiscussionHistory())
                     }
@@ -791,27 +789,20 @@ open class RemoteDataSourceImpl : RemoteDataSource {
         }
     }
 
-    private fun getQBChatFromManager(dialogDTO: RemoteDialogDTO): QBAbstractChat<*> {
+    private fun getQBChatFromManager(dialogDTO: RemoteDialogDTO): QBChatDialog {
         if (dialogDTO.type == null || dialogDTO.participantIds == null || dialogDTO.participantIds!!.isEmpty()) {
             throw RuntimeException("RemoteDialogDTO has wrong type of wrong participants")
         }
 
-        val isPrivateDialog = dialogDTO.type == QBDialogType.PRIVATE.code
-        if (isPrivateDialog) {
-            val opponentId = getOpponentIdForPrivateDialog(dialogDTO)
-            val chat = QBChatService.getInstance().privateChatManager.getChat(opponentId)
-            return chat
-        } else {
-            val roomJid = JIDHelper.INSTANCE.getRoomJidByDialogId(dialogDTO.id)
-            val chat = QBChatService.getInstance().groupChatManager.getGroupChat(roomJid)
+        val qbChatDialog = RemoteDialogDTOMapper.toQBDialogFrom(dialogDTO)
+        qbChatDialog.initForChat(QBChatService.getInstance())
 
-            val isNeedJoin = !chat.isJoined
-            if (isNeedJoin) {
-                chat.join(DiscussionHistory())
-            }
-
-            return chat
+        val needJoin = isNeedJoin(qbChatDialog)
+        if (needJoin) {
+            qbChatDialog.join(DiscussionHistory())
         }
+
+        return qbChatDialog
     }
 
     private fun getOpponentIdForPrivateDialog(dialogDTO: RemoteDialogDTO): Int {
@@ -946,7 +937,7 @@ open class RemoteDataSourceImpl : RemoteDataSource {
 
     override fun disconnect() {
         CoroutineScope(Dispatchers.IO).launch {
-            connectionFlow.emit(false)
+            connectionFlow.emit(ConnectionChatTypes.DISCONNECTED_CHAT)
         }
 
         removeMessageListeners()
@@ -969,7 +960,7 @@ open class RemoteDataSourceImpl : RemoteDataSource {
         val alreadyLogged = QBChatService.getInstance().isLoggedIn
         if (alreadyLogged) {
             CoroutineScope(Dispatchers.IO).launch {
-                connectionFlow.emit(true)
+                connectionFlow.emit(ConnectionChatTypes.CONNECTED_CHAT)
             }
             addMessageListeners()
             throw exceptionFactory.makeUnexpected("You have already logged to chat")
@@ -1048,50 +1039,6 @@ open class RemoteDataSourceImpl : RemoteDataSource {
         QBChatService.getInstance().addConnectionListener(xmppConnectionListener)
     }
 
-    private fun joinAllGroupDialogs() {
-        if (QBChatService.getInstance().groupChatManager != null) {
-            val groupChatManager = QBChatService.getInstance().groupChatManager
-            val fields = groupChatManager.javaClass.declaredFields
-
-            for (field in fields) {
-                if (isGroupChatField(groupChatManager, field)) {
-                    field.isAccessible = true
-
-                    val dialogsFieldValue = field.get(groupChatManager)
-
-                    val dialogs = dialogsFieldValue as Map<String, QBGroupChat>
-                    for ((jid, groupChat) in dialogs) {
-                        joinGroupDialog(groupChat)
-                    }
-                    break
-                }
-            }
-        }
-    }
-
-    private fun isGroupChatField(groupChatManager: QBGroupChatManager, field: Field): Boolean {
-        try {
-            val dialogsFieldValue = field.get(groupChatManager) as Map<String, QBChatDialog>
-            val isFirstKeyString = dialogsFieldValue.keys.toList().get(0) is String
-            return isFirstKeyString
-        } catch (e: Exception) {
-            return false
-        }
-    }
-
-    private fun joinGroupDialog(groupChat: QBGroupChat) {
-        // TODO: Need to add Exception handling
-        try {
-            groupChat.join(null)
-        } catch (e: XMPPException) {
-            // ignore
-        } catch (e: SmackException) {
-            // ignore
-        } catch (e: IllegalStateException) {
-            // ignore
-        }
-    }
-
     private inner class XMPPConnectionListener : AbstractConnectionListener() {
         override fun connected(connection: XMPPConnection?) {
             connection?.let {
@@ -1099,7 +1046,7 @@ open class RemoteDataSourceImpl : RemoteDataSource {
             }
 
             CoroutineScope(Dispatchers.IO).launch {
-                connectionFlow.emit(true)
+                connectionFlow.emit(ConnectionChatTypes.CONNECTED_CHAT)
             }
         }
 
@@ -1110,17 +1057,19 @@ open class RemoteDataSourceImpl : RemoteDataSource {
 
         override fun connectionClosed() {
             CoroutineScope(Dispatchers.IO).launch {
-                connectionFlow.emit(false)
+                connectionFlow.emit(ConnectionChatTypes.DISCONNECTED_CHAT)
             }
         }
 
         override fun reconnectionSuccessful() {
-            joinAllGroupDialogs()
+            CoroutineScope(Dispatchers.IO).launch {
+                connectionFlow.emit(ConnectionChatTypes.RECONNECTED_CHAT)
+            }
         }
 
         override fun reconnectionFailed(p0: Exception?) {
             CoroutineScope(Dispatchers.IO).launch {
-                connectionFlow.emit(false)
+                connectionFlow.emit(ConnectionChatTypes.DISCONNECTED_CHAT)
             }
         }
     }
@@ -1129,7 +1078,7 @@ open class RemoteDataSourceImpl : RemoteDataSource {
         return RemoteDataSourceException.Codes.UNAUTHORISED.toString()
     }
 
-    override fun subscribeConnection(): Flow<Boolean> {
+    override fun subscribeConnection(): Flow<ConnectionChatTypes> {
         return connectionFlow
     }
 
@@ -1143,5 +1092,40 @@ open class RemoteDataSourceImpl : RemoteDataSource {
 
     override fun subscribeTypingEvent(): Flow<RemoteTypingDTO?> {
         return typingEventFlow
+    }
+
+    override fun joinDialogs(dialogs: Collection<RemoteDialogDTO>) {
+        dialogs.forEach { dto ->
+            val isGroupOrPublicDialog = dto.type == QBDialogType.GROUP.code || dto.type == QBDialogType.PUBLIC_GROUP.code
+            val isJoinRequired = dto.isJoinRequired == null || dto.isJoinRequired == true
+            val needJoin = isGroupOrPublicDialog && isJoinRequired
+
+            if (needJoin) {
+                val qbChatDialog = RemoteDialogDTOMapper.toQBDialogFrom(dto)
+                qbChatDialog.initForChat(QBChatService.getInstance())
+                joinDialog(qbChatDialog)
+            }
+        }
+    }
+
+    private fun isNeedJoin(qbChatDialog: QBChatDialog): Boolean {
+        val isGroupOrPublicDialog =
+            qbChatDialog.type == QBDialogType.GROUP || qbChatDialog.type == QBDialogType.PUBLIC_GROUP
+        val isNotJoined = !qbChatDialog.isJoined
+        val isJoinRequired = qbChatDialog.isJoinRequired
+        val isNeedJoin = isGroupOrPublicDialog && isJoinRequired && isNotJoined
+        return isNeedJoin
+    }
+
+    private fun joinDialog(groupChat: QBChatDialog) {
+        try {
+            groupChat.join(null)
+        } catch (e: XMPPException) {
+            // ignore
+        } catch (e: SmackException) {
+            // ignore
+        } catch (e: IllegalStateException) {
+            // ignore
+        }
     }
 }

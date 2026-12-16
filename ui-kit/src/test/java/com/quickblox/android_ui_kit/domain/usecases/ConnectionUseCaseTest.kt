@@ -8,6 +8,7 @@ package com.quickblox.android_ui_kit.domain.usecases
 import com.quickblox.android_ui_kit.BaseTest
 import com.quickblox.android_ui_kit.QuickBloxUiKit
 import com.quickblox.android_ui_kit.domain.exception.repository.ConnectionRepositoryException
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.repository.ConnectionRepository
 import com.quickblox.android_ui_kit.spy.DependencySpy
 import com.quickblox.android_ui_kit.spy.repository.ConnectionRepositorySpy
@@ -37,7 +38,7 @@ class ConnectionUseCaseTest : BaseTest() {
     @ExperimentalCoroutinesApi
     fun connectThrowsException_connect_receivedException() = runTest {
         val connectionRepository = object : ConnectionRepositorySpy() {
-            override suspend fun connect() {
+            override suspend fun connectChat() {
                 throw ConnectionRepositoryException(ConnectionRepositoryException.Codes.UNEXPECTED, "")
             }
         }
@@ -72,7 +73,7 @@ class ConnectionUseCaseTest : BaseTest() {
     @ExperimentalCoroutinesApi
     fun disconnectThrowsException_disconnect_receivedException() = runTest {
         val connectionRepository = object : ConnectionRepositorySpy() {
-            override suspend fun disconnect() {
+            override suspend fun disconnectChat() {
                 throw ConnectionRepositoryException(ConnectionRepositoryException.Codes.UNEXPECTED, "")
             }
         }
@@ -107,14 +108,14 @@ class ConnectionUseCaseTest : BaseTest() {
         val connectedLatch = CountDownLatch(1)
 
         val scope = launch(UnconfinedTestDispatcher()) {
-            connectionRepository.subscribe().collect { connected ->
-                if (connected) {
+            connectionRepository.subscribe().collect { type ->
+                if (type == ConnectionChatTypes.CONNECTED_CHAT) {
                     connectedLatch.countDown()
                 }
             }
         }
 
-        connectionRepository.connect()
+        connectionRepository.connectChat()
 
         assertEquals(0, connectedLatch.count)
 
@@ -124,7 +125,7 @@ class ConnectionUseCaseTest : BaseTest() {
     @Test
     @ExperimentalCoroutinesApi
     fun connected_disconnect_disconnected() = runTest {
-        val connectionRepository = ConnectionRepositorySpy(existConnection = false)
+        val connectionRepository = ConnectionRepositorySpy()
 
         QuickBloxUiKit.setDependency(object : DependencyStub() {
             override fun getConnectionRepository(): ConnectionRepository {
@@ -135,15 +136,14 @@ class ConnectionUseCaseTest : BaseTest() {
         val disconnectedLatch = CountDownLatch(1)
 
         val scope = launch(UnconfinedTestDispatcher()) {
-            connectionRepository.subscribe().collect { connected ->
-                val isNotConnected = !connected
-                if (isNotConnected) {
+            connectionRepository.subscribe().collect { type ->
+                if (type == ConnectionChatTypes.DISCONNECTED_CHAT) {
                     disconnectedLatch.countDown()
                 }
             }
         }
 
-        connectionRepository.connect()
+        connectionRepository.connectChat()
 
         assertEquals(0, disconnectedLatch.count)
 

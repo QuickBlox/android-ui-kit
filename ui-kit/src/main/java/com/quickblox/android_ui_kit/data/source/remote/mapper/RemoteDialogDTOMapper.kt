@@ -50,6 +50,9 @@ object RemoteDialogDTOMapper {
         chatDialog.lastMessageUserId = remoteDialogDTO.lastMessageUserId
         chatDialog.unreadMessageCount = remoteDialogDTO.unreadMessageCount
         chatDialog.photo = remoteDialogDTO.photo
+        remoteDialogDTO.isJoinRequired?.let {
+            chatDialog.setIsJoinRequired(it)
+        }
         return chatDialog
     }
 
@@ -103,6 +106,7 @@ object RemoteDialogDTOMapper {
         dto.lastMessageUserId = dialog.lastMessageUserId
         dto.unreadMessageCount = dialog.unreadMessageCount
         dto.isOwner = isOwner(dto.ownerId, loggedUserId)
+        dto.isJoinRequired = dialog.isJoinRequired
 
         val isPhotoUrlValid = !dialog.photo.isNullOrEmpty() && dialog.photo != "null"
         if (isPhotoUrlValid) {

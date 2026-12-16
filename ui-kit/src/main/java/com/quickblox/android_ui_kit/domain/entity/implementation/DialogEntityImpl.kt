@@ -21,6 +21,7 @@ class DialogEntityImpl : DialogEntity {
     private var participantIds: Collection<Int>? = null
     private var photo: String? = null
     private var isOwner: Boolean? = null
+    private var isNeedJoin: Boolean? = null
 
     override fun getDialogId(): String? {
         return id
@@ -108,6 +109,14 @@ class DialogEntityImpl : DialogEntity {
 
     override fun setIsOwner(isOwner: Boolean?) {
         this.isOwner = isOwner
+    }
+
+    override fun isNeedJoin(): Boolean? {
+        return isNeedJoin
+    }
+
+    override fun setIsNeedJoin(isNeedJoin: Boolean?) {
+        this.isNeedJoin = isNeedJoin
     }
 
     override fun equals(other: Any?): Boolean {

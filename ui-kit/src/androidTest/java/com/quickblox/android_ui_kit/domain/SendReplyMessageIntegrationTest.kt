@@ -8,7 +8,12 @@ package com.quickblox.android_ui_kit.domain
 import android.content.Context
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import com.quickblox.android_ui_kit.*
+import com.quickblox.android_ui_kit.BaseTest
+import com.quickblox.android_ui_kit.OPPONENT_ID
+import com.quickblox.android_ui_kit.OPPONENT_LOGIN
+import com.quickblox.android_ui_kit.OPPONENT_PASSWORD
+import com.quickblox.android_ui_kit.QuickBloxUiKit
+import com.quickblox.android_ui_kit.USER_ID
 import com.quickblox.android_ui_kit.data.source.remote.parser.ForwardReplyMessageParser
 import com.quickblox.android_ui_kit.dependency.DependencyImpl
 import com.quickblox.android_ui_kit.domain.entity.DialogEntity
@@ -32,8 +37,9 @@ import com.quickblox.chat.model.QBChatDialog
 import com.quickblox.chat.model.QBChatMessage
 import com.quickblox.chat.model.QBDialogType
 import com.quickblox.users.model.QBUser
-import kotlinx.coroutines.*
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -43,6 +49,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.lang.reflect.Constructor
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class SendReplyMessageIntegrationTest : BaseTest() {
@@ -139,6 +147,8 @@ class SendReplyMessageIntegrationTest : BaseTest() {
         sendXMessagesByLoggedUser(createdDialog?.getDialogId()!!, messageContentText, messageCount)
         val loadedMessages = loadXChatMessages(messagesCount = messageCount)
 
+        CountDownLatch(1).await(2, TimeUnit.SECONDS)
+
         val relatedMessage = buildTextRelatedMessage(createdDialog?.getDialogId()!!, messageContentText)
 
         val createdReplyMessage = CreateReplyMessageUseCase(loadedMessages[0], relatedMessage).execute()
@@ -172,11 +182,12 @@ class SendReplyMessageIntegrationTest : BaseTest() {
         sendXMessagesByLoggedUser(createdDialog?.getDialogId()!!, messageContentText, messageCount)
         val loadedMessages = loadXChatMessages(messagesCount = messageCount)
 
-        val relatedMessageContentText =
-            "MediaContentEntity|1700663371133_temp_file.jpg|edae218c0b0e4f3b89497821e75e33aa00|image/jpeg"
+        CountDownLatch(1).await(2, TimeUnit.SECONDS)
+
         val relatedMessage = buildMediaRelatedMessage(createdDialog?.getDialogId()!!)
 
         val createdReplyMessage = CreateReplyMessageUseCase(loadedMessages[0], relatedMessage).execute()
+
 
         SendForwardReplyMessageUseCase(createdReplyMessage!!, createdDialog?.getDialogId()!!).execute()
 

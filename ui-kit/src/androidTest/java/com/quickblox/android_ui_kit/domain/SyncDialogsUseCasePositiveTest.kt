@@ -12,6 +12,7 @@ import com.quickblox.android_ui_kit.data.repository.dialog.DialogsRepositoryImpl
 import com.quickblox.android_ui_kit.data.source.local.LocalDataSourceImpl
 import com.quickblox.android_ui_kit.data.source.remote.RemoteDataSource
 import com.quickblox.android_ui_kit.data.source.remote.RemoteDataSourceImpl
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.repository.ConnectionRepository
 import com.quickblox.android_ui_kit.domain.repository.DialogsRepository
 import com.quickblox.android_ui_kit.domain.usecases.SyncDialogsUseCase
@@ -62,7 +63,7 @@ class SyncDialogsUseCasePositiveTest : BaseTest() {
             }
         }
 
-        setDependency(dialogsRepository, ConnectionRepositorySpy(existConnection = true))
+        setDependency(dialogsRepository, ConnectionRepositorySpy(initialType = ConnectionChatTypes.CONNECTED_CHAT))
 
         val scope = launch(Dispatchers.Main) {
             SyncDialogsUseCase().execute()
@@ -91,7 +92,7 @@ class SyncDialogsUseCasePositiveTest : BaseTest() {
             }
         }
 
-        val connectionRepository = ConnectionRepositorySpy(existConnection = true)
+        val connectionRepository = ConnectionRepositorySpy(initialType = ConnectionChatTypes.CONNECTED_CHAT)
         setDependency(dialogsRepository, connectionRepository)
 
         val scope = launch(Dispatchers.Main) {
@@ -101,12 +102,12 @@ class SyncDialogsUseCasePositiveTest : BaseTest() {
         syncedCacheLatch.await(10, TimeUnit.SECONDS)
         checkCacheSyncedAndContainsDialogs(dialogsRepository, loadedDialogsCount)
 
-        connectionRepository.setConnection(false)
+        connectionRepository.setConnection(ConnectionChatTypes.DISCONNECTED_CHAT)
 
         syncedCacheLatch.await(2, TimeUnit.SECONDS)
         checkCacheNoSyncedAndNotContainsDialogs(dialogsRepository)
 
-        connectionRepository.setConnection(true)
+        connectionRepository.setConnection(ConnectionChatTypes.CONNECTED_CHAT)
 
         syncedCacheLatch.await(10, TimeUnit.SECONDS)
         checkCacheSyncedAndContainsDialogs(dialogsRepository, loadedDialogsCount)

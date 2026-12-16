@@ -255,6 +255,7 @@ class GetAllMessagesUseCaseIntegrationTest : BaseTest() {
             }
 
             sendMessageToDialog(isEvent, qbChatService, createdDialog!!)
+            Thread.sleep(1000)
         }
     }
 

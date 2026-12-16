@@ -9,6 +9,7 @@ import com.quickblox.android_ui_kit.ExcludeFromCoverage
 import com.quickblox.android_ui_kit.QuickBloxUiKit
 import com.quickblox.android_ui_kit.domain.entity.DialogEntity
 import com.quickblox.android_ui_kit.domain.exception.DomainException
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.usecases.base.FlowUseCase
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
@@ -31,8 +32,8 @@ class GetDialogsUseCase : FlowUseCase<Result<DialogEntity>>() {
 
         return channelFlow {
             connectionScope.launch {
-                connectionRepository.subscribe().collect { connected ->
-                    val notConnected = !connected
+                connectionRepository.subscribe().collect { type ->
+                    val notConnected = type == ConnectionChatTypes.DISCONNECTED_CHAT
                     val isNotClosedFlow = !isClosedForSend
                     if (notConnected && isNotClosedFlow) {
                         send(Result.failure(DomainException("Connection is not available")))

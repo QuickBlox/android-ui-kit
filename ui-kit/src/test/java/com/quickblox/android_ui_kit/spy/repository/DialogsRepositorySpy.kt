@@ -79,4 +79,7 @@ open class DialogsRepositorySpy(
     override fun getDialogFromLocal(dialogId: String): DialogEntity {
         return DialogEntitySpy()
     }
+
+    override fun joinDialogs(dialogs: Collection<DialogEntity>) {
+    }
 }

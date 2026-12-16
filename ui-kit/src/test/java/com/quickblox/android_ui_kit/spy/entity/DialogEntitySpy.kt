@@ -114,6 +114,13 @@ open class DialogEntitySpy : DialogEntity {
         this.isOwner = isOwner
     }
 
+    override fun isNeedJoin(): Boolean? {
+        return null
+    }
+
+    override fun setIsNeedJoin(isNeedJoin: Boolean?) {
+    }
+
     override fun equals(other: Any?): Boolean {
         return if (other is DialogEntityImpl) {
             getDialogId() == other.getDialogId()

@@ -127,7 +127,7 @@ object QuickBloxUiKit {
     fun release(errorCallback: (t: String) -> Unit = {}) {
         CoroutineScope(Dispatchers.Main).runCatching {
             launch {
-                dependency?.getConnectionRepository()?.disconnect()
+                dependency?.getConnectionRepository()?.disconnectChat()
                 dependency?.getDialogsRepository()?.clearAllDialogsInLocal()
             }
         }.onFailure {

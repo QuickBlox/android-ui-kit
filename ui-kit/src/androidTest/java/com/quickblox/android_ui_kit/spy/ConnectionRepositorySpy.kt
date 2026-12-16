@@ -5,26 +5,27 @@
 
 package com.quickblox.android_ui_kit.spy
 
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.repository.ConnectionRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
-class ConnectionRepositorySpy(existConnection: Boolean = false) : ConnectionRepository {
-    private val flow: MutableStateFlow<Boolean> = MutableStateFlow(existConnection)
+class ConnectionRepositorySpy(initialType: ConnectionChatTypes = ConnectionChatTypes.DISCONNECTED_CHAT) : ConnectionRepository {
+    private val flow: MutableStateFlow<ConnectionChatTypes> = MutableStateFlow(initialType)
 
-    suspend fun setConnection(exist: Boolean) {
-        flow.emit(exist)
+    suspend fun setConnection(type: ConnectionChatTypes) {
+        flow.emit(type)
     }
 
-    override suspend fun connect() {
-        flow.emit(true)
+    override suspend fun connectChat() {
+        flow.emit(ConnectionChatTypes.CONNECTED_CHAT)
     }
 
-    override suspend fun disconnect() {
-        flow.emit(false)
+    override suspend fun disconnectChat() {
+        flow.emit(ConnectionChatTypes.DISCONNECTED_CHAT)
     }
 
-    override fun subscribe(): Flow<Boolean> {
+    override fun subscribe(): Flow<ConnectionChatTypes> {
         return flow
     }
 }

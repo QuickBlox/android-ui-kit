@@ -36,16 +36,16 @@ class UsersActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = QuickBloxUiKit.getTheme().getStatusBarColor()
+        binding = ContainerActivityBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        applySystemBarInsets()
+        applyStatusBarColor(QuickBloxUiKit.getTheme().getStatusBarColor())
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 finish()
             }
         })
-
-        binding = ContainerActivityBinding.inflate(layoutInflater)
-        setContentView(binding.root)
 
         val dialogEntity = intent.serializable<DialogEntity>(DIALOG_EXTRA)
 

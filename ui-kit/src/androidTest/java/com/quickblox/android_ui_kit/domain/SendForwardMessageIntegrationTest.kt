@@ -41,6 +41,8 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.lang.reflect.Constructor
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 @RunWith(AndroidJUnit4::class)
 class SendForwardMessageIntegrationTest : BaseTest() {
@@ -136,6 +138,8 @@ class SendForwardMessageIntegrationTest : BaseTest() {
 
         sendXMessagesByLoggedUser(createdDialog?.getDialogId()!!, forwardMessageText, messageCount)
         val loadedMessages = loadXChatMessages(messagesCount = messageCount)
+
+        CountDownLatch(1).await(2, TimeUnit.SECONDS)
 
         val relatedMessageText = "related_message_${System.currentTimeMillis()}"
         val relatedMessage = buildRelatedMessage(createdDialog?.getDialogId()!!, relatedMessageText)

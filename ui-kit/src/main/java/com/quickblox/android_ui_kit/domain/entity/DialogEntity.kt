@@ -44,5 +44,9 @@ interface DialogEntity : Serializable {
     fun isOwner(): Boolean?
     fun setIsOwner(isOwner: Boolean?)
 
+    fun isNeedJoin(): Boolean?
+
+    fun setIsNeedJoin(isNeedJoin: Boolean?)
+
     override fun equals(other: Any?): Boolean
 }

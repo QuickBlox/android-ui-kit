@@ -13,6 +13,7 @@ import com.quickblox.android_ui_kit.data.dto.remote.user.RemoteUserDTO
 import com.quickblox.android_ui_kit.data.dto.remote.user.RemoteUserFilterDTO
 import com.quickblox.android_ui_kit.data.dto.remote.user.RemoteUserPaginationDTO
 import com.quickblox.android_ui_kit.data.source.exception.RemoteDataSourceException
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import kotlinx.coroutines.flow.Flow
 
 interface RemoteDataSource {
@@ -23,7 +24,7 @@ interface RemoteDataSource {
     fun disconnect()
 
     @Throws(RemoteDataSourceException::class)
-    fun subscribeConnection(): Flow<Boolean>
+    fun subscribeConnection(): Flow<ConnectionChatTypes>
 
     @Throws(RemoteDataSourceException::class)
     fun subscribeDialogsEvent(): Flow<RemoteDialogDTO?>
@@ -117,4 +118,7 @@ interface RemoteDataSource {
 
     @Throws(RemoteDataSourceException::class)
     fun deleteFile(dto: RemoteFileDTO)
+
+    @Throws(RemoteDataSourceException::class)
+    fun joinDialogs(dialogs: Collection<RemoteDialogDTO>)
 }

@@ -36,14 +36,14 @@ class SelectionUserViewHolder(binding: SelectionUserItemBinding) : BaseViewHolde
         this.theme = theme
     }
 
-    fun bind(user: UserEntity?, isSelected: Boolean) {
-        binding.tvName.text = user?.getName() ?: user?.getLogin()
+    fun bind(user: UserEntity, isSelected: Boolean) {
+        binding.tvName.text = user.getName() ?: user.getLogin()
 
         val avatarHolder = ContextCompat.getDrawable(binding.root.context, R.drawable.user_avatar_holder)
         binding.ivAvatar.setImageDrawable(avatarHolder)
 
         if (isVisibleAvatar) {
-            binding.ivAvatar.loadCircleImageFromUrl(user?.getAvatarUrl(), R.drawable.user_avatar_holder)
+            binding.ivAvatar.loadCircleImageFromUrl(user.getAvatarUrl(), R.drawable.user_avatar_holder)
         }
 
         binding.checkbox.setOnCheckedChangeListener { buttonView, isChecked ->
@@ -93,7 +93,7 @@ class SelectionUserViewHolder(binding: SelectionUserItemBinding) : BaseViewHolde
     }
 
     interface CheckBoxListener {
-        fun onSelected(user: UserEntity?)
-        fun onUnselected(user: UserEntity?)
+        fun onSelected(user: UserEntity)
+        fun onUnselected(user: UserEntity)
     }
 }

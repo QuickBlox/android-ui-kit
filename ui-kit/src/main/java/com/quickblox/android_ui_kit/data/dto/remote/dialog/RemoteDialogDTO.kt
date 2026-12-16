@@ -17,4 +17,5 @@ class RemoteDialogDTO {
     var name: String? = null
     var photo: String? = null
     var isOwner: Boolean? = null
+    var isJoinRequired: Boolean? = null
 }

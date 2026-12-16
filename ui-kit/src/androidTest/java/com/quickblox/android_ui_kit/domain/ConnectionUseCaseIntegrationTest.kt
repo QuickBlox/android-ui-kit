@@ -10,6 +10,7 @@ import com.quickblox.android_ui_kit.BaseTest
 import com.quickblox.android_ui_kit.QuickBloxUiKit
 import com.quickblox.android_ui_kit.data.repository.connection.ConnectionRepositoryImpl
 import com.quickblox.android_ui_kit.data.source.remote.RemoteDataSourceImpl
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.repository.ConnectionRepository
 import com.quickblox.android_ui_kit.domain.usecases.ConnectionUseCase
 import com.quickblox.chat.QBChatService
@@ -50,8 +51,8 @@ class ConnectionUseCaseIntegrationTest : BaseTest() {
         val connectedLatch = CountDownLatch(1)
 
         val connectRepositoryScope = launch(Dispatchers.Main) {
-            connectionRepository.subscribe().collect { connected ->
-                if (connected) {
+            connectionRepository.subscribe().collect { type ->
+                if (type == ConnectionChatTypes.CONNECTED_CHAT) {
                     connectedLatch.countDown()
                 }
             }
@@ -84,10 +85,10 @@ class ConnectionUseCaseIntegrationTest : BaseTest() {
         val disconnectedLatch = CountDownLatch(2)
 
         val connectSubscriptionScope = launch(Dispatchers.Main) {
-            connectionRepository.subscribe().collect { connected ->
-                if (connected) {
+            connectionRepository.subscribe().collect { type ->
+                if (type == ConnectionChatTypes.CONNECTED_CHAT) {
                     connectedLatch.countDown()
-                } else {
+                } else if (type == ConnectionChatTypes.DISCONNECTED_CHAT) {
                     disconnectedLatch.countDown()
                 }
             }

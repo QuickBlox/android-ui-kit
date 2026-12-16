@@ -17,6 +17,7 @@ open class LocalDialogDTO {
     var name: String? = null
     var photo: String? = null
     var isOwner: Boolean? = null
+    var isJoinRequired: Boolean? = null
 
     override fun equals(other: Any?): Boolean {
         return if (other is LocalDialogDTO) {
