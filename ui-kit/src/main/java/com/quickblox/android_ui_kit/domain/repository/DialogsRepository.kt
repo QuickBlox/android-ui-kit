@@ -57,4 +57,6 @@ interface DialogsRepository {
     suspend fun setLocalSynced(synced: Boolean)
 
     fun clearAllDialogsInLocal()
+
+    fun joinDialogs(dialogs: Collection<DialogEntity>)
 }

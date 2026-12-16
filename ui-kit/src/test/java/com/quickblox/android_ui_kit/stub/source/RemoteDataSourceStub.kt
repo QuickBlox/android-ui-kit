@@ -13,6 +13,7 @@ import com.quickblox.android_ui_kit.data.dto.remote.user.RemoteUserDTO
 import com.quickblox.android_ui_kit.data.dto.remote.user.RemoteUserFilterDTO
 import com.quickblox.android_ui_kit.data.dto.remote.user.RemoteUserPaginationDTO
 import com.quickblox.android_ui_kit.data.source.remote.RemoteDataSource
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.stub.BaseStub
 import kotlinx.coroutines.flow.Flow
 
@@ -25,7 +26,7 @@ open class RemoteDataSourceStub : BaseStub(), RemoteDataSource {
         throw buildRuntimeException()
     }
 
-    override fun subscribeConnection(): Flow<Boolean> {
+    override fun subscribeConnection(): Flow<ConnectionChatTypes> {
         throw buildRuntimeException()
     }
 
@@ -148,6 +149,10 @@ open class RemoteDataSourceStub : BaseStub(), RemoteDataSource {
     }
 
     override fun deleteFile(dto: RemoteFileDTO) {
+        throw buildRuntimeException()
+    }
+
+    override fun joinDialogs(dialogs: Collection<RemoteDialogDTO>) {
         throw buildRuntimeException()
     }
 }

@@ -7,9 +7,9 @@ package com.quickblox.android_ui_kit.domain.usecases
 
 import com.quickblox.android_ui_kit.BaseTest
 import com.quickblox.android_ui_kit.QuickBloxUiKit
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.repository.ConnectionRepository
 import com.quickblox.android_ui_kit.domain.repository.DialogsRepository
-import com.quickblox.android_ui_kit.domain.usecases.SyncDialogsUseCase
 import com.quickblox.android_ui_kit.spy.repository.ConnectionRepositorySpy
 import com.quickblox.android_ui_kit.spy.repository.DialogsRepositorySpy
 import com.quickblox.android_ui_kit.stub.DependencyStub
@@ -46,7 +46,7 @@ class SyncDialogsUseCaseTest : BaseTest() {
     @ExperimentalCoroutinesApi
     fun existConnection_execute_entitiesExists() = runTest {
         val remoteDialogsCount = 50
-        val connectionRepository = ConnectionRepositorySpy(existConnection = true)
+        val connectionRepository = ConnectionRepositorySpy(initialType = ConnectionChatTypes.CONNECTED_CHAT)
 
         val syncedCacheLatch = CountDownLatch(1)
         val dialogsRepository = object : DialogsRepositorySpy(remoteDialogsCount = remoteDialogsCount) {
@@ -85,7 +85,7 @@ class SyncDialogsUseCaseTest : BaseTest() {
     @ExperimentalCoroutinesApi
     fun existConnection_disconnectedAndConnected_entitiesExists() = runTest {
         val remoteDialogsCount = 50
-        val connectionRepository = ConnectionRepositorySpy(existConnection = true)
+        val connectionRepository = ConnectionRepositorySpy(initialType = ConnectionChatTypes.CONNECTED_CHAT)
 
         val syncedCacheLatch = CountDownLatch(1)
         val dialogsRepository = object : DialogsRepositorySpy(remoteDialogsCount = remoteDialogsCount) {
@@ -112,13 +112,13 @@ class SyncDialogsUseCaseTest : BaseTest() {
         }
 
         CoroutineScope(Dispatchers.Main).launch {
-            connectionRepository.setConnection(false)
+            connectionRepository.setConnection(ConnectionChatTypes.DISCONNECTED_CHAT)
 
             CountDownLatch(1).await(1, TimeUnit.SECONDS)
 
             checkCacheNoSyncedAndNotContainsDialogs(dialogsRepository)
 
-            connectionRepository.setConnection(true)
+            connectionRepository.setConnection(ConnectionChatTypes.CONNECTED_CHAT)
 
             CountDownLatch(1).await(1, TimeUnit.SECONDS)
 

@@ -30,11 +30,10 @@ class DialogsActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        window.statusBarColor = QuickBloxUiKit.getTheme().getStatusBarColor()
-
         binding = ContainerActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarInsets()
+        applyStatusBarColor(QuickBloxUiKit.getTheme().getStatusBarColor())
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

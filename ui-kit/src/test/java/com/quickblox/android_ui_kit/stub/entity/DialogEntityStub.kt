@@ -97,6 +97,14 @@ open class DialogEntityStub : DialogEntity {
 
     }
 
+    override fun isNeedJoin(): Boolean? {
+        return null
+    }
+
+    override fun setIsNeedJoin(isNeedJoin: Boolean?) {
+
+    }
+
     override fun equals(other: Any?): Boolean {
         return false
     }

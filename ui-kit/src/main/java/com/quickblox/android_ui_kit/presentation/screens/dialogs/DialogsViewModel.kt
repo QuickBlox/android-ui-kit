@@ -10,6 +10,7 @@ import androidx.lifecycle.viewModelScope
 import com.quickblox.android_ui_kit.QuickBloxUiKit
 import com.quickblox.android_ui_kit.domain.entity.DialogEntity
 import com.quickblox.android_ui_kit.domain.entity.DialogEntity.Types.GROUP
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.entity.DialogEntity.Types.PRIVATE
 import com.quickblox.android_ui_kit.domain.entity.implementation.DialogEntityImpl
 import com.quickblox.android_ui_kit.domain.exception.DomainException
@@ -104,7 +105,7 @@ class DialogsViewModel : BaseViewModel() {
     private fun isNotConnected(): Boolean {
         var isNotConnected = true
         viewModelScope.launch {
-            isNotConnected = !connectionRepository.subscribe().first()
+            isNotConnected = connectionRepository.subscribe().first() == ConnectionChatTypes.DISCONNECTED_CHAT
         }
         return isNotConnected
     }

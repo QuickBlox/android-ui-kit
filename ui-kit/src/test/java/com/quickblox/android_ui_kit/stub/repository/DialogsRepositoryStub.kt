@@ -82,4 +82,8 @@ open class DialogsRepositoryStub : BaseStub(), DialogsRepository {
     override suspend fun setLocalSynced(synced: Boolean) {
         throw buildRuntimeException()
     }
+
+    override fun joinDialogs(dialogs: Collection<DialogEntity>) {
+        throw buildRuntimeException()
+    }
 }

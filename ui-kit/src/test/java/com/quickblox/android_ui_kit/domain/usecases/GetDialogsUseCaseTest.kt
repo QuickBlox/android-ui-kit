@@ -9,6 +9,7 @@ import com.quickblox.android_ui_kit.BaseTest
 import com.quickblox.android_ui_kit.QuickBloxUiKit
 import com.quickblox.android_ui_kit.domain.entity.DialogEntity
 import com.quickblox.android_ui_kit.domain.entity.implementation.DialogEntityImpl
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.repository.ConnectionRepository
 import com.quickblox.android_ui_kit.domain.repository.DialogsRepository
 import com.quickblox.android_ui_kit.spy.repository.ConnectionRepositorySpy
@@ -53,7 +54,7 @@ class GetDialogsUseCaseTest : BaseTest() {
             }
 
             override fun getConnectionRepository(): ConnectionRepository {
-                return ConnectionRepositorySpy(existConnection = true)
+                return ConnectionRepositorySpy(initialType = ConnectionChatTypes.CONNECTED_CHAT)
             }
         })
 
@@ -86,7 +87,7 @@ class GetDialogsUseCaseTest : BaseTest() {
             }
 
             override fun getConnectionRepository(): ConnectionRepository {
-                return ConnectionRepositorySpy(existConnection = true)
+                return ConnectionRepositorySpy(initialType = ConnectionChatTypes.CONNECTED_CHAT)
             }
         })
 

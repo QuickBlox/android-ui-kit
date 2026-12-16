@@ -35,7 +35,7 @@ class ConnectionUseCase(private val errorCallback: () -> Unit = {}) : BaseUseCas
     @VisibleForTesting
     suspend fun connect(errorCallback: () -> Unit = {}) {
         try {
-            connectionRepository.connect()
+            connectionRepository.connectChat()
         } catch (exception: ConnectionRepositoryException) {
             val defaultMessage = ConnectionRepositoryException.Codes.UNEXPECTED.toString()
             Log.d(TAG, exception.message ?: defaultMessage)
@@ -46,7 +46,7 @@ class ConnectionUseCase(private val errorCallback: () -> Unit = {}) : BaseUseCas
     @VisibleForTesting
     suspend fun disconnect(errorCallback: () -> Unit = {}) {
         try {
-            connectionRepository.disconnect()
+            connectionRepository.disconnectChat()
         } catch (exception: ConnectionRepositoryException) {
             val defaultMessage = ConnectionRepositoryException.Codes.UNEXPECTED.toString()
             Log.d(TAG, exception.message ?: defaultMessage)

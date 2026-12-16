@@ -14,6 +14,7 @@ import com.quickblox.android_ui_kit.data.source.local.LocalDataSourceImpl
 import com.quickblox.android_ui_kit.data.source.remote.RemoteDataSource
 import com.quickblox.android_ui_kit.data.source.remote.RemoteDataSourceImpl
 import com.quickblox.android_ui_kit.domain.entity.DialogEntity
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.repository.ConnectionRepository
 import com.quickblox.android_ui_kit.domain.repository.DialogsRepository
 import com.quickblox.android_ui_kit.domain.usecases.GetDialogsUseCase
@@ -40,7 +41,7 @@ class SyncAndGetDialogsUseCaseTest : BaseTest() {
     private val loadDialogsCount = 10
     private val remoteDataSource = buildRemoteDataSource(loadDialogsCount)
     private val dialogsRepository = DialogsRepositoryImpl(remoteDataSource, LocalDataSourceImpl())
-    private val connectionRepository = ConnectionRepositorySpy(existConnection = true)
+    private val connectionRepository = ConnectionRepositorySpy(initialType = ConnectionChatTypes.CONNECTED_CHAT)
 
     private fun buildRemoteDataSource(loadedDialogsCount: Int): RemoteDataSource {
         return object : RemoteDataSourceImpl() {
@@ -112,7 +113,7 @@ class SyncAndGetDialogsUseCaseTest : BaseTest() {
     @Test
     @ExperimentalCoroutinesApi
     fun notExistConnection_syncDialogsAndGetDialogsAndConnectionExist_entitiesExists() = runBlocking {
-        connectionRepository.setConnection(false)
+        connectionRepository.setConnection(ConnectionChatTypes.DISCONNECTED_CHAT)
 
         val syncDialogsScope = launch(Dispatchers.IO) {
             SyncDialogsUseCase().execute()
@@ -154,7 +155,7 @@ class SyncAndGetDialogsUseCaseTest : BaseTest() {
     @Test
     @ExperimentalCoroutinesApi
     fun existConnection_syncDialogsAndGetDialogsAndDropConnection_entitiesExists() = runBlocking {
-        connectionRepository.setConnection(true)
+        connectionRepository.setConnection(ConnectionChatTypes.CONNECTED_CHAT)
 
         val syncDialogsScope = launch(Dispatchers.IO) {
             SyncDialogsUseCase().execute()
@@ -200,7 +201,11 @@ class SyncAndGetDialogsUseCaseTest : BaseTest() {
         CoroutineScope(Dispatchers.Main).launch {
             Timer().schedule(timerTask {
                 CoroutineScope(Dispatchers.IO).launch {
-                    connectionRepository.setConnection(connected)
+                    if (connected) {
+                        connectionRepository.setConnection(ConnectionChatTypes.CONNECTED_CHAT)
+                    } else {
+                        connectionRepository.setConnection(ConnectionChatTypes.DISCONNECTED_CHAT)
+                    }
                 }
             }, secondsDelay * 1000)
         }

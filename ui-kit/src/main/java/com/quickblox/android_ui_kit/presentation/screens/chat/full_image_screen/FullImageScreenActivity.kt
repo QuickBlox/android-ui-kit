@@ -48,7 +48,8 @@ class FullImageScreenActivity : BaseActivity() {
         setContentView(binding.root)
 
         val theme = QuickBloxUiKit.getTheme()
-        window.statusBarColor = theme.getStatusBarColor()
+        applySystemBarInsets()
+        applyStatusBarColor(theme.getStatusBarColor())
 
         val url = intent.getStringExtra(URL_EXTRA)
         val isGif = intent.getBooleanExtra(IS_GIF_EXTRA, false)

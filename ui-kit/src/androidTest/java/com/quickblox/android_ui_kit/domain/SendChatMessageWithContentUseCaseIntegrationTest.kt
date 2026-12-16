@@ -255,12 +255,13 @@ class SendChatMessageWithContentUseCaseIntegrationTest : BaseTest() {
             override fun processMessage(p0: String?, qbChatMessage: QBChatMessage?, p2: Int?) {
                 val isNotFromOpponentChatUser = opponentChatService?.user?.id != qbChatMessage?.senderId
                 if (isNotFromOpponentChatUser) {
-                    val attachment = qbChatMessage?.attachments!!.toList()[0]
-
-                    val loadedUrl = attachment?.url
+                    val body = qbChatMessage?.body
+                    val bodyParts = body?.split("|")
+                    val loadedUrl = bodyParts?.get(2)
                     val createdUrl = createdContent.getUrl()
                     assertEquals(createdUrl, loadedUrl)
 
+                    val attachment = qbChatMessage?.attachments!!.toList()[0]
                     val loadedContentType = attachment.contentType
                     val createdContentType = createdContent.getMimeType()
                     assertEquals(createdContentType, loadedContentType)

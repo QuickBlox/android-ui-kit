@@ -262,4 +262,11 @@ open class DialogsRepositoryImpl(
     override fun clearAllDialogsInLocal() {
         localDataSource.clearAll()
     }
+
+    override fun joinDialogs(dialogs: Collection<DialogEntity>) {
+        val remoteDTOs = dialogs.map { entity ->
+            DialogMapper.remoteDTOFrom(entity)
+        }
+        remoteDataSource.joinDialogs(remoteDTOs)
+    }
 }

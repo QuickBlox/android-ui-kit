@@ -71,15 +71,13 @@ class SelectionUsersAdapter : BaseUsersAdapter<SelectionUserViewHolder>() {
     }
 
     override fun onBindViewHolder(holder: SelectionUserViewHolder, position: Int) {
-        val userEntity = items?.get(position)
-        val isSelected = selectedUsers?.contains(userEntity)
+        val userEntity = items?.get(position) ?: return
+        val isSelected = selectedUsers?.contains(userEntity) ?: false
         holder.setTheme(theme)
-        isSelected?.let {
-            holder.bind(userEntity, it)
-        }
+        holder.bind(userEntity, isSelected)
 
         holder.setCheckBoxListener(object : SelectionUserViewHolder.CheckBoxListener {
-            override fun onSelected(user: UserEntity?) {
+            override fun onSelected(user: UserEntity) {
                 if (strategy == SINGLE) {
                     if (lastCheckedHolder != holder) {
                         lastCheckedHolder?.setChecked(false)
@@ -91,7 +89,7 @@ class SelectionUsersAdapter : BaseUsersAdapter<SelectionUserViewHolder>() {
                 notifySingleSelectionCompleteListener()
             }
 
-            override fun onUnselected(user: UserEntity?) {
+            override fun onUnselected(user: UserEntity) {
                 selectedUsers?.remove(user)
 
                 notifySingleSelectionCompleteListener()

@@ -77,11 +77,10 @@ class RecipientSelectionActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        window.statusBarColor = QuickBloxUiKit.getTheme().getStatusBarColor()
-
         binding = ContainerRecipientsActivityBinding.inflate(layoutInflater)
         setContentView(binding.root)
+        applySystemBarInsets()
+        applyStatusBarColor(QuickBloxUiKit.getTheme().getStatusBarColor())
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {

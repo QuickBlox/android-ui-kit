@@ -6,11 +6,16 @@
 package com.quickblox.android_ui_kit.domain.repository
 
 import kotlinx.coroutines.flow.Flow
+enum class ConnectionChatTypes {
+    CONNECTED_CHAT,
+    DISCONNECTED_CHAT,
+    RECONNECTED_CHAT
+}
 
 interface ConnectionRepository {
-    suspend fun connect()
+    suspend fun connectChat()
 
-    suspend fun disconnect()
+    suspend fun disconnectChat()
 
-    fun subscribe(): Flow<Boolean>
+    fun subscribe(): Flow<ConnectionChatTypes>
 }

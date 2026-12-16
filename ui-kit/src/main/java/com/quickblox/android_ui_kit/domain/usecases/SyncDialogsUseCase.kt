@@ -9,9 +9,15 @@ import android.util.Log
 import com.quickblox.android_ui_kit.ExcludeFromCoverage
 import com.quickblox.android_ui_kit.QuickBloxUiKit
 import com.quickblox.android_ui_kit.domain.exception.repository.DialogsRepositoryException
+import com.quickblox.android_ui_kit.domain.repository.ConnectionChatTypes
 import com.quickblox.android_ui_kit.domain.usecases.base.BaseUseCase
-import kotlinx.coroutines.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.onCompletion
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 
 class SyncDialogsUseCase : BaseUseCase<Unit>() {
     private val TAG = SyncDialogsUseCase::class.java.simpleName
@@ -40,7 +46,15 @@ class SyncDialogsUseCase : BaseUseCase<Unit>() {
         }
 
         scope.launch {
-            connectionRepository.subscribe().collect { connectionExist ->
+            connectionRepository.subscribe().collect { type ->
+                val isReconnectionSuccess = type == ConnectionChatTypes.RECONNECTED_CHAT
+                if (isReconnectionSuccess) {
+                    loadLocalDialogsAndJoin()
+                    return@collect
+                }
+
+                val connectionExist = type == ConnectionChatTypes.CONNECTED_CHAT
+
                 syncJob?.cancel()
                 setSyncInProgressAndClearLocal()
 
@@ -56,7 +70,7 @@ class SyncDialogsUseCase : BaseUseCase<Unit>() {
         dialogRepository.clearAllDialogsInLocal()
     }
 
-    private suspend fun syncDialogs(): Job {
+    private fun syncDialogs(): Job {
         return CoroutineScope(Dispatchers.IO).launch {
             dialogRepository.getAllDialogsFromRemote().onCompletion {
                 if (coroutineContext.isActive) {
@@ -72,6 +86,11 @@ class SyncDialogsUseCase : BaseUseCase<Unit>() {
                 }
             }
         }
+    }
+
+    private fun loadLocalDialogsAndJoin() {
+        val dialogs = dialogRepository.getAllDialogsFromLocal()
+        dialogRepository.joinDialogs(dialogs)
     }
 
     @ExcludeFromCoverage

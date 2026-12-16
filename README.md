@@ -38,7 +38,7 @@ The QuickBlox UIKit fully supports both private and group dialogs. To initiate t
 ## Requirements
 
 The minimum requirements for QuickBlox UIKit for Android are:
-- Android 5.0 (API level 21) or higher
+- Android 6.0 (API level 23) or higher
 - Java 8 or higher
 - Android Gradle plugin 4.0.1 or higher
 
@@ -74,11 +74,11 @@ Then need to add implementation of QuickBlox UIKit and QuickBlox SDK to dependen
 
 ```
 dependencies {
-    implementation "com.quickblox:android-ui-kit:0.10.1"
+    implementation "com.quickblox:android-ui-kit:0.11.0"
 
-    implementation 'com.quickblox:quickblox-android-sdk-messages:4.2.2'
-    implementation 'com.quickblox:quickblox-android-sdk-chat:4.2.2'
-    implementation 'com.quickblox:quickblox-android-sdk-content:4.2.2'
+    implementation 'com.quickblox:quickblox-android-sdk-messages:4.4.1'
+    implementation 'com.quickblox:quickblox-android-sdk-chat:4.4.1'
+    implementation 'com.quickblox:quickblox-android-sdk-content:4.4.1'
 }
 ```
 

@@ -36,6 +36,7 @@ class RemoteDialogDTOMapperTest {
         assertEquals(dto.unreadMessageCount, chatDialog.unreadMessageCount)
         assertEquals(dto.name, chatDialog.name)
         assertEquals(dto.photo, chatDialog.photo)
+        assertEquals(dto.isJoinRequired, chatDialog.isJoinRequired)
     }
 
     @Test(expected = MappingException::class)
@@ -99,6 +100,7 @@ class RemoteDialogDTOMapperTest {
         assertEquals(dto.unreadMessageCount, chatDialog.unreadMessageCount)
         assertEquals(dto.name, chatDialog.name)
         assertEquals(dto.photo, chatDialog.photo)
+        assertEquals(dto.isJoinRequired, chatDialog.isJoinRequired)
     }
 
     @Test(expected = MappingException::class)
@@ -153,6 +155,7 @@ class RemoteDialogDTOMapperTest {
         dto.unreadMessageCount = nextInt(0, 100)
         dto.name = "Dialog Stub ${nextInt(0, 1000)}"
         dto.photo = "URL ${nextInt(0, 1000)}"
+        dto.isJoinRequired = true
         return dto
     }
 
